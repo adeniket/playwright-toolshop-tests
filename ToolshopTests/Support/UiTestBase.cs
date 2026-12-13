@@ -31,9 +31,13 @@ public abstract class UiTestBase : PageTest
     {
         var failed = TestContext.CurrentContext.Result.Outcome.Status == TestStatus.Failed;
         var path = failed
-            ? Path.Combine(TestContext.CurrentContext.WorkDirectory, "traces", $"{TestContext.CurrentContext.Test.Name}.zip")
+            ? Path.Combine(TestContext.CurrentContext.WorkDirectory, "traces", $"{SafeName(TestContext.CurrentContext.Test.Name)}.zip")
             : null;
         await Context.Tracing.StopAsync(new() { Path = path });
         if (path is not null) TestContext.AddTestAttachment(path, "Playwright trace");
     }
+
+    /// <summary>Test names with arguments contain quotes and commas, which artefact uploads reject.</summary>
+    private static string SafeName(string name) =>
+        System.Text.RegularExpressions.Regex.Replace(name, "[^A-Za-z0-9_.-]+", "_");
 }

@@ -37,6 +37,6 @@ jobs:
         with:
           name: test-results
           path: |
-            TestResults/
+            TestResults/**/*.trx
             **/traces/*.zip
           if-no-files-found: ignore
