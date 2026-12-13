@@ -1,0 +1,42 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 6 * * 1"   # weekly run to catch changes on the live site
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Build
+        run: dotnet build ToolshopTests
+
+      - name: Install Playwright browser
+        run: pwsh ToolshopTests/bin/Debug/net8.0/playwright.ps1 install --with-deps chromium
+
+      - name: Run API tests
+        run: dotnet test ToolshopTests --no-build --filter Category=API --logger "trx;LogFileName=api.trx" --results-directory TestResults
+
+      - name: Run UI tests
+        if: always()
+        run: dotnet test ToolshopTests --no-build --filter Category=UI --logger "trx;LogFileName=ui.trx" --results-directory TestResults
+
+      - name: Upload results and failure traces
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: |
+            TestResults/
+            **/traces/*.zip
+          if-no-files-found: ignore
