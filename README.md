@@ -25,7 +25,7 @@ UI and API tests for [Practice Software Testing](https://practicesoftwaretesting
 - **No fixed sleeps.** Actions that reload the product list wait for the API response that refreshes it, and checks use Playwright's auto-retrying `Expect`.
 - **UI and API in one framework.** API tests use Playwright's request context, so they need no browser and run in under a second each.
 - **Negative tests protect shared data.** The demo site locks an account after repeated failed logins, so failure cases use an address with no account. Using a real account would break every other test that signs in with it.
-- **Traces on failure.** Every UI test records a Playwright trace, and it is kept only when the test fails. CI uploads it, so a failure can be replayed step by step.
+- **Traces on failure.** Every UI test records a Playwright trace, and it is kept only when the test fails, so a failure can be replayed step by step.
 - **Configurable environment.** `TOOLSHOP_BASE_URL` and `TOOLSHOP_API_URL` point the suite at another deployment, for example a local Docker copy of the app.
 
 ## Project layout
@@ -57,4 +57,6 @@ To replay a failure: `pwsh ToolshopTests/bin/Debug/net8.0/playwright.ps1 show-tr
 
 ## CI
 
-GitHub Actions runs the API and UI suites on every push and pull request, and weekly to catch changes on the live site. Results and failure traces are uploaded as build artefacts.
+GitHub Actions runs the API suite on every push and pull request, and weekly to catch changes on the live site. Results are uploaded as build artefacts.
+
+The UI suite runs locally, not in CI. The public demo site puts cloud-hosted traffic, including GitHub's runners, behind a Cloudflare bot check, so browser tests there fail at the challenge page before they reach the app. I found this from the Playwright traces of the first CI run: a 403 and a challenge request on the first page load. To run the UI tests in CI, the next step is to start the app in Docker from its [open-source repository](https://github.com/testsmith-io/practice-software-testing) and point `TOOLSHOP_BASE_URL` at it.

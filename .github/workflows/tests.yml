@@ -21,22 +21,13 @@ jobs:
       - name: Build
         run: dotnet build ToolshopTests
 
-      - name: Install Playwright browser
-        run: pwsh ToolshopTests/bin/Debug/net8.0/playwright.ps1 install --with-deps chromium
-
       - name: Run API tests
         run: dotnet test ToolshopTests --no-build --filter Category=API --logger "trx;LogFileName=api.trx" --results-directory TestResults
 
-      - name: Run UI tests
-        if: always()
-        run: dotnet test ToolshopTests --no-build --filter Category=UI --logger "trx;LogFileName=ui.trx" --results-directory TestResults
-
-      - name: Upload results and failure traces
+      - name: Upload results
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: test-results
-          path: |
-            TestResults/**/*.trx
-            **/traces/*.zip
+          path: TestResults/**/*.trx
           if-no-files-found: ignore
